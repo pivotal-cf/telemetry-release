@@ -2,6 +2,15 @@
 
 set -e
 
+# Append one line to a send log. A failed write must not stop the run,
+# because the send already happened and the other tar files still need sending.
+append_send_log() {
+  local log_file="$1"; shift
+  if ! { mkdir -p "$(dirname "${log_file}")" && printf "$@" >> "${log_file}"; } 2>/dev/null; then
+    printf "WARNING: could not write to %s\n" "${log_file}" >&2 || true
+  fi
+}
+
 # Add krb5 binaries to PATH for SPNEGO support (if available)
 if [ -d /var/vcap/packages/krb5/bin ]; then
   export PATH="/var/vcap/packages/krb5/bin:${PATH}"
@@ -160,6 +169,12 @@ if [ -z "${1:-}" ]; then
 fi
 
 source_config="${1}"
+prestart_config="/var/vcap/jobs/telemetry-collector/config/pre-start-collect.yml"
+if [ "${source_config}" = "${prestart_config}" ]; then
+  success_message="Telemetry sent successfully during startup"
+else
+  success_message="Telemetry sent successfully during scheduled run"
+fi
 
 working_dir="/var/vcap/data/tmp/telemetry-collector"
 mkdir -p "${working_dir}"
@@ -318,9 +333,6 @@ if [ "${audit_mode}" != "true" ]; then
       timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
       log_file="/var/vcap/sys/log/telemetry-collector/send-failures.log"
       
-      # Ensure log directory exists
-      mkdir -p "$(dirname "${log_file}")"
-      
       # Classify error type based on output
       if printf '%s' "${send_output}" | grep -qi "unauthorized\|not authorized\|401"; then
         error_type="CUSTOMER_CONFIG_ERROR"
@@ -344,14 +356,14 @@ if [ "${audit_mode}" != "true" ]; then
       if command -v jq >/dev/null 2>&1; then
         escaped_output=$(printf '%s' "${send_output}" | jq -Rs '.')
         escaped_tar_file=$(printf '%s' "${TAR_FILE}" | jq -Rs '.')
-        printf '{"timestamp":"%s","error_type":"%s","message":"%s","exit_code":%d,"tar_file":%s,"output":%s}\n' \
-          "${timestamp}" "${error_type}" "${error_msg}" "${send_exit_code}" "${escaped_tar_file}" "${escaped_output}" >> "${log_file}"
+        append_send_log "${log_file}" '{"timestamp":"%s","error_type":"%s","message":"%s","exit_code":%d,"tar_file":%s,"output":%s}\n' \
+          "${timestamp}" "${error_type}" "${error_msg}" "${send_exit_code}" "${escaped_tar_file}" "${escaped_output}"
       else
         # Basic escaping: replace backslashes, quotes, and control characters
         escaped_output=$(printf '%s' "${send_output}" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g' | tr '\n' ' ')
         escaped_tar_file=$(printf '%s' "${TAR_FILE}" | sed 's/\\/\\\\/g; s/"/\\"/g')
-        printf '{"timestamp":"%s","error_type":"%s","message":"%s","exit_code":%d,"tar_file":"%s","output":"%s"}\n' \
-          "${timestamp}" "${error_type}" "${error_msg}" "${send_exit_code}" "${escaped_tar_file}" "${escaped_output}" >> "${log_file}"
+        append_send_log "${log_file}" '{"timestamp":"%s","error_type":"%s","message":"%s","exit_code":%d,"tar_file":"%s","output":"%s"}\n' \
+          "${timestamp}" "${error_type}" "${error_msg}" "${send_exit_code}" "${escaped_tar_file}" "${escaped_output}"
       fi
       
       # Also log human-readable warning
@@ -365,18 +377,15 @@ if [ "${audit_mode}" != "true" ]; then
       timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
       log_file="/var/vcap/sys/log/telemetry-collector/send-success.log"
       
-      # Ensure log directory exists
-      mkdir -p "$(dirname "${log_file}")"
-      
       # Escape tar_file for JSON
       if command -v jq >/dev/null 2>&1; then
         escaped_tar_file=$(printf '%s' "${TAR_FILE}" | jq -Rs '.')
-        printf '{"timestamp":"%s","status":"success","message":"Telemetry sent successfully during startup","tar_file":%s}\n' \
-          "${timestamp}" "${escaped_tar_file}" >> "${log_file}"
+        append_send_log "${log_file}" '{"timestamp":"%s","status":"success","message":"%s","tar_file":%s}\n' \
+          "${timestamp}" "${success_message}" "${escaped_tar_file}"
       else
         escaped_tar_file=$(printf '%s' "${TAR_FILE}" | sed 's/\\/\\\\/g; s/"/\\"/g')
-        printf '{"timestamp":"%s","status":"success","message":"Telemetry sent successfully during startup","tar_file":"%s"}\n' \
-          "${timestamp}" "${escaped_tar_file}" >> "${log_file}"
+        append_send_log "${log_file}" '{"timestamp":"%s","status":"success","message":"%s","tar_file":"%s"}\n' \
+          "${timestamp}" "${success_message}" "${escaped_tar_file}"
       fi
     fi
   done

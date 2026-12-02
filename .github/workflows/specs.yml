@@ -1,0 +1,27 @@
+name: Specs
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rspec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Run specs
+        run: bundle exec rspec
+
+  ownership:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Run ownership specs
+        run: docker run --rm -e REQUIRE_OWNERSHIP_TESTS=1 -v "$PWD":/r -w /r ruby:4.0 bash -c 'useradd -m vcap && bundle install && bundle exec rspec spec/integration/telemetry_collector_log_ownership_spec.rb'

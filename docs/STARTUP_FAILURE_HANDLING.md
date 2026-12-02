@@ -40,6 +40,12 @@ The system classifies send failures into three categories:
   "message": "Telemetry sent successfully during startup"
 }
 ```
+Pre-start writes this message when it runs the send. The daily cron run writes
+`"Telemetry sent successfully during scheduled run"` instead.
+
+If a log write fails, the script prints `WARNING: could not write to <file>` on
+stderr and keeps sending the other tar files. After its send, pre-start gives
+the send logs to `vcap` so the cron run can append to them.
 
 **Failure Logs**: `/var/vcap/sys/log/telemetry-collector/send-failures.log`
 ```json

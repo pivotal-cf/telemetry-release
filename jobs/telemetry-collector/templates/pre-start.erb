@@ -14,6 +14,15 @@ chown -R vcap:vcap /var/vcap/sys/log
 # Run collect-send script (will always succeed unless collection fails)
 /var/vcap/jobs/telemetry-collector/bin/telemetry-collect-send /var/vcap/jobs/telemetry-collector/config/pre-start-collect.yml || exit_code=$?
 
+# The send above ran as root, so a log it just created is owned by root.
+# The cron job runs as vcap and must be able to append to these logs.
+for send_log in /var/vcap/sys/log/telemetry-collector/send-success.log \
+                /var/vcap/sys/log/telemetry-collector/send-failures.log; do
+  if [ -e "${send_log}" ]; then
+    chown vcap:vcap "${send_log}" || echo "WARNING: could not chown ${send_log} to vcap:vcap" >&2 || true
+  fi
+done
+
 if [ "${exit_code:-0}" -ne 0 ]; then
   echo "ERROR: telemetry-collect-send failed with exit code $exit_code" >&2
   exit $exit_code
