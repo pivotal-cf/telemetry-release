@@ -167,11 +167,19 @@ Of the two, the missing retry matters more than the delete race.
 ### Running the specs
 
 ```bash
-rspec
+bundle exec rspec
 ```
 
-`bundle exec rspec` does not currently work — the committed `Gemfile.lock` cannot
-resolve on a recent Ruby. Nothing in the build runs these specs, so run them by hand.
+CI runs `bundle exec rspec` on Ruby 4.0. Two read-only unit examples skip when
+the suite runs as root because root can still write to read-only files.
+
+The ownership spec is skipped unless `REQUIRE_OWNERSHIP_TESTS` is set. It needs
+root and a `vcap` user, so it must only run inside an isolated Docker container.
+Do not run it on the Mac directly.
+
+```bash
+docker run --rm -e REQUIRE_OWNERSHIP_TESTS=1 -v "$PWD":/r -w /r ruby:4.0 bash -c 'useradd -m vcap && bundle install && bundle exec rspec spec/integration/telemetry_collector_log_ownership_spec.rb'
+```
 
 ## GCS Blobstore & Resource Allocation
 
