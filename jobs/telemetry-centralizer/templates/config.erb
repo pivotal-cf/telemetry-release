@@ -25,28 +25,28 @@
   <record>
     telemetry-centralizer-version 0.0.2
     telemetry-env-type <%= p('telemetry.env_type') %>
-    <% if_p('telemetry.foundation_nickname') do |p| %>telemetry-foundation-nickname <%= p %> <% end %>
+    <% if_p('telemetry.foundation_nickname') do |p| %>
+    telemetry-foundation-nickname <%= p %>
+    <% end %>
     telemetry-iaas-type <%= p('telemetry.iaas_type') %>
     telemetry-foundation-id <%= p('telemetry.foundation_id') %>
   </record>
 </filter>
-
-# BUILD PROXY STRINGS
-<% @env_no_proxy = "no_proxy=#{p('telemetry.proxy_settings.no_proxy')}" %>
-<% @env_http_proxy = "http_proxy=#{p('telemetry.proxy_settings.http_proxy')}" %>
-<% @env_https_proxy = "https_proxy=#{p('telemetry.proxy_settings.https_proxy')}" %>
 
 # Determine command based on SPNEGO configuration
 <%
 spnego_enabled = p('telemetry.proxy_settings.proxy_username') != '' && 
                  p('telemetry.proxy_settings.proxy_password') != '' && 
                  p('telemetry.proxy_settings.proxy_domain') != ''
+operational_data_only = p('telemetry.data_collection_multi_select_options') == ['operational_data']
+audit_mode = p('audit_mode')
+send_mode = !operational_data_only && !audit_mode
 
 command_str = if spnego_enabled
   '/var/vcap/jobs/telemetry-centralizer/bin/spnego-curl.sh <'
-              else
-  "#{@env_no_proxy} #{@env_http_proxy} #{@env_https_proxy} curl -s -K /var/vcap/jobs/telemetry-centralizer/config/curl_config <"
-              end
+else
+  '/var/vcap/jobs/telemetry-centralizer/bin/send-batch <'
+end
 %>
 
 ## match all and dump to console
@@ -59,12 +59,15 @@ command_str = if spnego_enabled
 
   <store>
     @type exec
-    <% if p('telemetry.data_collection_multi_select_options') == ['operational_data'] %>
+    <% if operational_data_only %>
     <%= 'command tee /dev/null <' %>
-    <% elsif p('audit_mode') %>
+    <% elsif audit_mode %>
     <%= 'command tee -a -p /var/vcap/sys/log/telemetry-centralizer/audit.log <' %>
     <% else %>
     <%= "command #{command_str}" %>
+    <% end %>
+    <% if send_mode %>
+    command_timeout 360s
     <% end %>
     <format>
       @type json
@@ -74,7 +77,23 @@ command_str = if spnego_enabled
       @type file
       path /var/vcap/data/telemetry-centralizer/tmp/output-buffer
       flush_interval <%= p('flush_interval') %>s
-      chunk_limit_size 100KB
-    </buffer>
+      chunk_limit_size 100KB<% if send_mode %>
+      delayed_commit_timeout 390s
+      total_limit_size 256MB
+      overflow_action drop_oldest_chunk
+      retry_timeout 72h
+      retry_max_interval 5m
+      retry_secondary_threshold 0.99
+      evacuate_limit_size 0
+      <% end %>
+    </buffer><% if send_mode %><%# Fluentd's exec output does not wait for the command, and marks the chunk done only when it exits. Until then the shared retry state still says "use the secondary". So during a drop, the next queued chunk can also go to the secondary with no new send attempt. This needs an outage of about 71 hours. Accepted as a known limitation (TNZ-203006). %>
+    <secondary>
+      @type exec
+      command /var/vcap/jobs/telemetry-centralizer/bin/log-expired-batch <
+      <format>
+        @type json
+      </format>
+    </secondary>
+    <% end %>
   </store>
 </match>

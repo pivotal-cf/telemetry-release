@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# 1. If curl fails with HTTP 000 and proxy CONNECT is 4xx except 408 or 429,
+#    drop the batch and log proxy-rejected.
+# 2. Retry any other curl failure and log send-failed.
+# 3. If curl succeeds with HTTP 2xx, exit 0 without logging.
+# 4. If curl succeeds with HTTP 3xx, drop the batch and log redirect-not-followed.
+# 5. If curl succeeds with HTTP 408 or 429, retry and log retry-later.
+# 6. If curl succeeds with another HTTP 4xx, drop the batch and log rejected.
+# 7. For all other successful curl responses, retry and log server-error.
+set -euo pipefail
+
+if [[ "$#" -gt 1 || ( "$#" -eq 1 && "$1" != "--negotiate" ) ]]; then
+  echo 'usage: send-batch [--negotiate]' >&2
+  exit 1
+fi
+
+NO_PROXY_B64='<%= Base64.strict_encode64(p('telemetry.proxy_settings.no_proxy')) %>'
+HTTP_PROXY_B64='<%= Base64.strict_encode64(p('telemetry.proxy_settings.http_proxy')) %>'
+HTTPS_PROXY_B64='<%= Base64.strict_encode64(p('telemetry.proxy_settings.https_proxy')) %>'
+
+negotiate=false
+if [[ "$#" -eq 1 ]]; then
+  negotiate=true
+fi
+
+curl_options=()
+if [[ "$negotiate" == true ]]; then
+  curl_options+=(--negotiate --proxy-negotiate)
+else
+  export no_proxy="$(printf '%s' "$NO_PROXY_B64" | base64 -d)"
+  export http_proxy="$(printf '%s' "$HTTP_PROXY_B64" | base64 -d)"
+  export https_proxy="$(printf '%s' "$HTTPS_PROXY_B64" | base64 -d)"
+fi
+
+curl_exit=0
+curl_output=$(curl -s -o /dev/null -w '%{http_code} %{http_connect}' \
+  --connect-timeout 30 --max-time 300 \
+  -K /var/vcap/jobs/telemetry-centralizer/config/curl_config \
+  ${curl_options[@]+"${curl_options[@]}"} 2>/dev/null) || curl_exit=$?
+
+read -r response_code response_connect <<<"${curl_output:-}"
+http_code=${response_code:-000}
+http_connect=${response_connect:-000}
+
+result='retry'
+reason='server-error'
+if [[ "$curl_exit" -ne 0 ]]; then
+  if [[ "$http_code" == '000' && "$http_connect" =~ ^4[0-9][0-9]$ &&
+        "$http_connect" != '408' && "$http_connect" != '429' ]]; then
+    result='drop'
+    reason='proxy-rejected'
+  else
+    reason='send-failed'
+  fi
+elif [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+  exit 0
+elif [[ "$http_code" =~ ^3[0-9][0-9]$ ]]; then
+  result='drop'
+  reason='redirect-not-followed'
+elif [[ "$http_code" == '408' || "$http_code" == '429' ]]; then
+  reason='retry-later'
+elif [[ "$http_code" =~ ^4[0-9][0-9]$ ]]; then
+  result='drop'
+  reason='rejected'
+fi
+
+echo "telemetry-centralizer send-batch: result=${result} reason=${reason} http_code=${http_code} http_connect=${http_connect} curl_exit=${curl_exit}" >&2
+if [[ "$result" == 'drop' ]]; then
+  exit 0
+fi
+exit 1
