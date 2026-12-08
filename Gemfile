@@ -10,3 +10,8 @@ group :test do
   gem 'json', '~> 2.19'
   gem 'rspec', '~> 3.13'
 end
+
+group :development do
+  gem 'rubocop', require: false
+  gem 'rubocop-erb', require: false
+end

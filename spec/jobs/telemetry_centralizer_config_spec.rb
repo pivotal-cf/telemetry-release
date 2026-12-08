@@ -55,9 +55,9 @@ describe 'telemetry-centralizer config.erb' do
       expect(output).not_to include('telemetry-foundation-nickname')
     end
 
-    it 'uses curl command when SPNEGO is not configured' do
+    it 'uses send-batch command when SPNEGO is not configured' do
       output = compile_erb_template(template_content, default_properties)
-      expect(output).to include('curl -s -K /var/vcap/jobs/telemetry-centralizer/config/curl_config')
+      expect(output).to include('command /var/vcap/jobs/telemetry-centralizer/bin/send-batch <')
       expect(output).not_to include('spnego-curl.sh')
     end
 
@@ -90,6 +90,101 @@ describe 'telemetry-centralizer config.erb' do
       props['audit_mode'] = true
       output = compile_erb_template(template_content, props)
       expect(output).to include('tee -a -p /var/vcap/sys/log/telemetry-centralizer/audit.log')
+    end
+
+    it 'renders bounded buffer and secondary in send mode' do
+      spnego_properties = Marshal.load(Marshal.dump(default_properties))
+      spnego_properties['telemetry']['proxy_settings'].merge!(
+        'http_proxy' => 'http://proxy:8080',
+        'https_proxy' => 'https://proxy:8080',
+        'proxy_username' => 'user',
+        'proxy_password' => 'pass',
+        'proxy_domain' => 'EXAMPLE.COM'
+      )
+      outputs = [default_properties, spnego_properties].map do |props|
+        compile_erb_template(template_content, props)
+      end
+
+      expected_settings = [
+        'delayed_commit_timeout 390s',
+        'total_limit_size 256MB',
+        'overflow_action drop_oldest_chunk',
+        'retry_timeout 72h',
+        'retry_max_interval 5m',
+        'retry_secondary_threshold 0.99',
+        'evacuate_limit_size 0'
+      ]
+      senders = %w[send-batch spnego-curl.sh]
+      aggregate_failures do
+        outputs.zip(senders).each do |output, sender|
+          # Check where each line sits, not only that it is somewhere in the file.
+          exec_store = output[%r{<store>\s*@type exec\b.*?</store>}m]
+          expect(exec_store).not_to be_nil
+          buffer = exec_store[%r{<buffer>.*?</buffer>}m]
+          secondary = exec_store[%r{<secondary>.*?</secondary>}m]
+          store_level = exec_store.sub(buffer, '').sub(secondary, '')
+          store_lines = store_level.lines.map(&:strip)
+
+          expected_settings.each { |setting| expect(buffer.lines.map(&:strip)).to include(setting) }
+          expect(secondary.lines.map(&:strip)).to include('@type exec')
+          expect(secondary.lines.map(&:strip)).to include('command /var/vcap/jobs/telemetry-centralizer/bin/log-expired-batch <')
+          expect(store_lines).to include("command /var/vcap/jobs/telemetry-centralizer/bin/#{sender} <")
+          expect(store_lines).to include('command_timeout 360s')
+          expect(store_level).not_to include('retry_timeout')
+          expect(buffer).not_to include('command')
+        end
+      end
+    end
+
+    it 'keeps audit and operational-data-only buffer unchanged' do
+      operational_properties = Marshal.load(Marshal.dump(default_properties))
+      operational_properties['telemetry']['data_collection_multi_select_options'] = ['operational_data']
+      audit_properties = default_properties.merge('audit_mode' => true)
+      settings = [
+        'total_limit_size 256MB',
+        'overflow_action drop_oldest_chunk',
+        'retry_timeout 72h',
+        'retry_max_interval 5m',
+        'retry_secondary_threshold 0.99',
+        'evacuate_limit_size 0'
+      ]
+      unchanged_buffer = [
+        '<buffer>',
+        '@type file',
+        'path /var/vcap/data/telemetry-centralizer/tmp/output-buffer',
+        'flush_interval 3600s',
+        'chunk_limit_size 100KB',
+        '</buffer>'
+      ]
+
+      [operational_properties, audit_properties].each do |props|
+        output = compile_erb_template(template_content, props)
+        settings.each { |setting| expect(output).not_to include(setting) }
+        expect(output).not_to include('<secondary>')
+        expect(output).not_to include('command_timeout')
+        expect(output).not_to include('delayed_commit_timeout')
+        buffer = output.match(%r{<buffer>(.*?)</buffer>}m)[0]
+        expect(buffer.lines.map(&:strip)).to eq(unchanged_buffer)
+      end
+    end
+
+    it 'send command has no proxy values' do
+      props = Marshal.load(Marshal.dump(default_properties))
+      props['telemetry']['proxy_settings'].merge!(
+        'no_proxy' => 'internal.example',
+        'http_proxy' => 'http://proxy:8080',
+        'https_proxy' => 'https://proxy:8080'
+      )
+      output = compile_erb_template(template_content, props)
+      exec_store = output.match(%r{<store>\s*@type exec(.*?)</store>}m)[1]
+      command_line = exec_store.lines.find { |line| line.include?('command ') }.strip
+
+      expect(command_line).to eq('command /var/vcap/jobs/telemetry-centralizer/bin/send-batch <')
+      expect(command_line).not_to include('proxy=')
+      buffer = exec_store.match(%r{<buffer>(.*?)</buffer>}m)[0]
+      expect(buffer).to include('delayed_commit_timeout 390s')
+      expect(exec_store.lines.map(&:strip)).to include('command_timeout 360s')
+      expect(exec_store.index('command_timeout')).to be < exec_store.index('<buffer>')
     end
 
     it 'renders the flush interval from properties' do

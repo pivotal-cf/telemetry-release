@@ -21,6 +21,8 @@ templates:
   private_key.pem.erb: config/private_key.pem
   curl_config.erb: config/curl_config
   spnego-curl.sh.erb: bin/spnego-curl.sh
+  send-batch.sh.erb: bin/send-batch
+  log-expired-batch.sh.erb: bin/log-expired-batch
 
 packages:
 - krb5
