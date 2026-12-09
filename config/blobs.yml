@@ -6,31 +6,26 @@ krb5/krb5-1.22.3.tar.gz:
   size: 8758584
   object_id: 542db5f6-4a77-48bf-7324-87d729410d22
   sha: sha256:fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
-packages/ruby-4.0/json-3.1.0.gem:
-  size: 107520
-  object_id: a1ca808e-db3a-4532-6dbd-38d3bc6dd234
-  sha: sha256:3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8
+packages/ruby-4.0/json-3.2.0.gem:
+  size: 108032
+  sha: sha256:4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
 packages/ruby-4.0/net-imap-0.6.6.gem:
   size: 193536
-  object_id: eec26f3c-04bb-41cc-70b4-a54582b42650
   sha: sha256:96aa4ee50df3060203e649efc341f53480b791d49e150f2fdebf68beb141a8df
 packages/ruby-4.0/resolv-0.8.1.gem:
   size: 31744
-  object_id: 8f491471-7007-43a4-768a-26da793e3088
   sha: sha256:7452071b413d0b63054654e4646f07dc717f3e5d3ed1c7dfaf34f7f054d13027
 ruby-4.0.10.tar.gz:
   size: 23973483
   object_id: a19bd8f7-9a4a-4ca7-5dc1-4a4e0e911f0a
   sha: sha256:b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
-rubygems-4.0.24.tgz:
-  size: 978513
-  object_id: 7bc30bd5-f9c3-411f-41f2-b8a6949e655b
-  sha: sha256:09538daea556c642ea3479bef9a3c5f8b1cfec410b0da8a02351b9c3575f1c6e
+rubygems-4.0.25.tgz:
+  size: 978968
+  sha: sha256:ac6483970bbf0cf443315a9f34f4bbafd68efaee42658f0ef7ce4334ae001750
 telemetry-cli/telemetry-cli-linux-2.4.18:
   size: 19366438
   object_id: 49c76fd1-ac84-45d9-5050-e58d75be4804
   sha: sha256:a3cfe80cf5d6f5b4fa796a79551fed83b1a964056179a5ff1dbc9f7eb208e875
-yaml-0.2.5.tar.gz:
-  size: 609454
-  object_id: 52d88903-9d9b-485f-5d88-0aeb29f1eb4e
-  sha: sha256:c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4
+yaml-0.2.7.tar.gz:
+  size: 667781
+  sha: sha256:0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13

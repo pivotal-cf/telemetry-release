@@ -3,8 +3,8 @@
 set -e
 
 RUBY_VERSION=4.0.10
-RUBYGEMS_VERSION=4.0.24
-LIBYAML_VERSION=0.2.5
+RUBYGEMS_VERSION=4.0.25
+LIBYAML_VERSION=0.2.7
 
 if [ "$(uname -s)" == "Darwin" ]; then
   if brew --prefix openssl; then
@@ -42,7 +42,7 @@ tar xzf "yaml-${LIBYAML_VERSION}.tar.gz"
   set -e
   cd "yaml-${LIBYAML_VERSION}"
 
-  patch -p1 < ../patches/libyaml-0.2.5.patch
+  patch -p1 < ../patches/libyaml-0.2.7.patch
 
   ./configure --prefix="${BOSH_INSTALL_TARGET}"
   make
@@ -98,10 +98,10 @@ ruby overwrite_shebang.rb "${BOSH_INSTALL_TARGET}/bin/gem"
 ruby overwrite_shebang.rb "${BOSH_INSTALL_TARGET}/bin/bundle"
 
 # Override the bundled json gem with a patched version (CVE remediation).
-echo "Installing json 3.1.0 (replacing bundled version)"
+echo "Installing json 3.2.0 (replacing bundled version)"
 old_version=$(ruby -e "begin; puts Gem::Specification.find_by_name('json').version; rescue Exception; puts 'unknown'; end")
-gem install --local "${BOSH_COMPILE_TARGET}/packages/ruby-4.0/json-3.1.0.gem" --no-document
-if [[ "${old_version}" != "unknown" && "${old_version}" != "3.1.0" ]]; then
+gem install --local "${BOSH_COMPILE_TARGET}/packages/ruby-4.0/json-3.2.0.gem" --no-document
+if [[ "${old_version}" != "unknown" && "${old_version}" != "3.2.0" ]]; then
   gem uninstall json --version "${old_version}" --force --executables
 fi
 
