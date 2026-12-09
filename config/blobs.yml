@@ -1,19 +1,22 @@
-fluent-bit/fluent-bit-5.2.0.tar.gz:
-  size: 45404873
-  object_id: 6084c4dd-2d24-4fff-54a6-21e98e9700b7
-  sha: sha256:7f1b92ed09e43c33d8c572bc1643ad0e797f129286468faf85ac56beed6cccad
+fluent-bit/fluent-bit-5.2.1.tar.gz:
+  size: 45559045
+  object_id: d957948b-cb4d-4b3e-451a-35446cd3467c
+  sha: sha256:c0673382fdbf220a35216dbe70521333e0d1f1da9acc70a76dc3f765b4ab1d08
 krb5/krb5-1.22.3.tar.gz:
   size: 8758584
   object_id: 542db5f6-4a77-48bf-7324-87d729410d22
   sha: sha256:fe90af8441ad9fa9b064b8e53077cefb782a96f8a68276b031dc54af1789ff0b
 packages/ruby-4.0/json-3.2.0.gem:
   size: 108032
+  object_id: f8ba1cd5-cdb7-4abd-5b21-87809efd32d4
   sha: sha256:4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
 packages/ruby-4.0/net-imap-0.6.6.gem:
   size: 193536
+  object_id: 84f4e18a-7344-41a2-695a-92a071035f1f
   sha: sha256:96aa4ee50df3060203e649efc341f53480b791d49e150f2fdebf68beb141a8df
 packages/ruby-4.0/resolv-0.8.1.gem:
   size: 31744
+  object_id: bcef16a0-675f-4eeb-70a1-c46f56f0bb1b
   sha: sha256:7452071b413d0b63054654e4646f07dc717f3e5d3ed1c7dfaf34f7f054d13027
 ruby-4.0.10.tar.gz:
   size: 23973483
@@ -21,6 +24,7 @@ ruby-4.0.10.tar.gz:
   sha: sha256:b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
 rubygems-4.0.25.tgz:
   size: 978968
+  object_id: 798cbb83-a253-47b5-45b3-5e171aebee48
   sha: sha256:ac6483970bbf0cf443315a9f34f4bbafd68efaee42658f0ef7ce4334ae001750
 telemetry-cli/telemetry-cli-linux-2.4.18:
   size: 19366438
@@ -28,4 +32,5 @@ telemetry-cli/telemetry-cli-linux-2.4.18:
   sha: sha256:a3cfe80cf5d6f5b4fa796a79551fed83b1a964056179a5ff1dbc9f7eb208e875
 yaml-0.2.7.tar.gz:
   size: 667781
+  object_id: 2fe79a7a-8bbf-4d2c-5ac8-fd0b0e1974f8
   sha: sha256:0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13
