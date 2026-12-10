@@ -204,7 +204,10 @@ describe 'telemetry centralizer send-batch' do
         proxy_settings = { https_proxy: "http://user:proxy-secret@127.0.0.1:#{port}" }
         result = run_script(dir, endpoint: endpoint, proxy_settings: proxy_settings)
         expect(result[:status]).to eq(0)
-        expect_log(result[:stderr], result: 'drop', reason: 'proxy-rejected', http_code: '000', http_connect: 407, curl_exit: 56)
+        # curl's exit code for a rejected CONNECT depends on its version: 56 on 8.7 to 8.14, 7 on 8.18.
+        expect(result[:stderr]).to match(
+          /\Atelemetry-centralizer send-batch: result=drop reason=proxy-rejected http_code=000 http_connect=407 curl_exit=[1-9]\d*\n\z/
+        )
         expect_no_secrets(result, endpoint: endpoint, proxy_settings: proxy_settings)
         expect(result[:stdout]).not_to include('proxy-secret')
         expect(result[:stderr]).not_to include('proxy-secret')
