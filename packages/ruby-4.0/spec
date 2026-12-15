@@ -13,6 +13,6 @@ files:
 - runtime-4.0.env
 - yaml-0.2.7.tar.gz
 - patches/libyaml-0.2.7.patch
-- packages/ruby-4.0/json-3.2.0.gem
+- packages/ruby-4.0/json-3.3.0.gem
 - packages/ruby-4.0/net-imap-0.6.6.gem
 - packages/ruby-4.0/resolv-0.8.1.gem
