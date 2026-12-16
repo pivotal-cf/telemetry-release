@@ -8,12 +8,15 @@ krb5/krb5-1.22.4.tar.gz:
   sha: sha256:f5e132ab96875c4baeadaa14073ee90c10af30da69c1be931a19410fd47cd06d
 packages/ruby-4.0/json-3.3.1.gem:
   size: 110592
+  object_id: 4cca95db-7b83-47dc-5778-9a3e51c9b7d5
   sha: sha256:004ae4a1c1b110632839e176f9307b9fba95852ec92b27fbfe897e09db94ba04
 packages/ruby-4.0/net-imap-0.6.6.gem:
   size: 193536
+  object_id: 660c92b3-a4c2-4d03-4f47-8d170890565c
   sha: sha256:96aa4ee50df3060203e649efc341f53480b791d49e150f2fdebf68beb141a8df
 packages/ruby-4.0/resolv-0.8.1.gem:
   size: 31744
+  object_id: a67fb170-9fcf-4a53-6e9a-338e1f23dbac
   sha: sha256:7452071b413d0b63054654e4646f07dc717f3e5d3ed1c7dfaf34f7f054d13027
 ruby-4.0.10.tar.gz:
   size: 23973483
