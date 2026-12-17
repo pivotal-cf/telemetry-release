@@ -1,0 +1,64 @@
+name: telemetry
+version: 2.4.19
+commit_hash: a7829c2
+uncommitted_changes: false
+jobs:
+- name: telemetry-agent
+  version: e940049885e0171c6a0dc2f88aacf278e4094f14ae39ea84a0534cf51cf16ad0
+  fingerprint: e940049885e0171c6a0dc2f88aacf278e4094f14ae39ea84a0534cf51cf16ad0
+  sha1: sha256:421939611837018ba1ad18960f3a93f7532331ae118b996dc617dd9bb3d7a70b
+  packages:
+  - fluent-bit
+- name: telemetry-centralizer
+  version: d6a4003fac2b9b2601f6ec60c37a1e70290d98b50ee1267917789cad8f031584
+  fingerprint: d6a4003fac2b9b2601f6ec60c37a1e70290d98b50ee1267917789cad8f031584
+  sha1: sha256:56575c9894e4fe3a98bd7b82a8fed0c1c38994454073acb61f9c5578903987bc
+  packages:
+  - krb5
+  - fluentd
+  - ruby-4.0
+- name: telemetry-collector
+  version: a4fb7cbb0b396710372e7688382d11d54ee9b4a495dc92b183565df555ebd019
+  fingerprint: a4fb7cbb0b396710372e7688382d11d54ee9b4a495dc92b183565df555ebd019
+  sha1: sha256:3ccfa947c80ea3f652fe37abee37a16683de65ef9e668b7e2e9391fc61d51daa
+  packages:
+  - krb5
+  - telemetry-cli
+packages:
+- name: fluent-bit
+  version: 7037a492cfdcb24542accb199d5c7f2828e2881b5ee51f3deba570145cab3ff0
+  fingerprint: 7037a492cfdcb24542accb199d5c7f2828e2881b5ee51f3deba570145cab3ff0
+  sha1: sha256:0688d4f89f83a88c62fc84d9fcbfbff44f1d8aa472dd84e19b7ac5829e6cafb2
+  dependencies: []
+- name: fluentd
+  version: 08d9e9d6e6cf33b3fb3e46c0e94066db2a333f1d14d836cc949f676441c18625
+  fingerprint: 08d9e9d6e6cf33b3fb3e46c0e94066db2a333f1d14d836cc949f676441c18625
+  sha1: sha256:e8751d587cc547006753cc7975cd1cd486f1c925f320c42806b303310b11f83f
+  dependencies:
+  - ruby-4.0
+- name: krb5
+  version: 259943caeeb0d643400dd153297a2527e464e1ef9b1cec6d58d21621bbd81914
+  fingerprint: 259943caeeb0d643400dd153297a2527e464e1ef9b1cec6d58d21621bbd81914
+  sha1: sha256:9e7b1c94ba717a6b69ed44009628bf1f4ac5d1277ec50fb8cd18da7adc9cf2b6
+  dependencies: []
+- name: ruby-4.0
+  version: 0a9ec9e22937ef897220e726bd30115368cdda323953f970b368ad2466149312
+  fingerprint: 0a9ec9e22937ef897220e726bd30115368cdda323953f970b368ad2466149312
+  sha1: sha256:128e11f801d480389209362af9d661d39df908f3ed38e8ec9d62bc26a8ea2d6a
+  dependencies:
+  - rust-1-linux
+- name: rust-1-linux
+  version: e6f5c8c95778555d9eec96891abaa252d36b5542a943d852d69e17a307ee6993
+  fingerprint: e6f5c8c95778555d9eec96891abaa252d36b5542a943d852d69e17a307ee6993
+  sha1: sha256:7865f2bceef52c633f833879c7194d34f1800330cc12920d4a0dc611521cf5be
+  dependencies: []
+- name: telemetry-cli
+  version: 5c6b9330eab79636be0863c8a836b4a379a382d8c65d5ef2087fcc01b44d3c69
+  fingerprint: 5c6b9330eab79636be0863c8a836b4a379a382d8c65d5ef2087fcc01b44d3c69
+  sha1: sha256:c7ed3f28e1939797c4189e8f5a23bb10d9ae014ea5087ec45d83ebe6e2662ff9
+  dependencies: []
+license:
+  version: 7f053c345cdcc3941cfe8a2abd28e439043f8d365016e4aaca05086d721d34c5
+  fingerprint: 7f053c345cdcc3941cfe8a2abd28e439043f8d365016e4aaca05086d721d34c5
+  sha1: sha256:6c5cf721475eff1c39ac926578ae96afd1713f3bf522d0fd3088c5a174459617
+no_compression: false
