@@ -26,10 +26,10 @@ rubygems-4.0.25.tgz:
   size: 978968
   object_id: 798cbb83-a253-47b5-45b3-5e171aebee48
   sha: sha256:ac6483970bbf0cf443315a9f34f4bbafd68efaee42658f0ef7ce4334ae001750
-telemetry-cli/telemetry-cli-linux-2.4.18:
-  size: 19366438
-  object_id: 49c76fd1-ac84-45d9-5050-e58d75be4804
-  sha: sha256:a3cfe80cf5d6f5b4fa796a79551fed83b1a964056179a5ff1dbc9f7eb208e875
+telemetry-cli/telemetry-cli-linux-2.4.19:
+  size: 19441197
+  object_id: d5ce4f43-7df2-48b4-4177-a033b81c929a
+  sha: sha256:1b76da43aebeb7659b704736517e6aa81bf7c3ab8283b55efc1b81a98b6945d1
 yaml-0.2.7.tar.gz:
   size: 667781
   object_id: 2fe79a7a-8bbf-4d2c-5ac8-fd0b0e1974f8
